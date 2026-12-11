@@ -50,7 +50,9 @@ public isolated client class Client {
         string baseURL = aws:resolveEndpoint(SERVICE_NAME, config.region, endpointConfig);
         self.batchRetry = config.batchRetry.cloneReadOnly();
         self.awsDynamoDb = check new (baseURL, httpClientConfig);
-        self.credentialProvider = check new (config.auth);
+        self.credentialProvider = usesClientSettings(config.auth)
+            ? check new (config.auth, toAwsClientConfig(config))
+            : check new (config.auth);
     }
 
     # Creates a table. The CreateTable operation adds a new table to your account. In an AWS account, table names must

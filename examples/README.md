@@ -48,6 +48,8 @@ Execute the following commands to build an example from the source:
 the module is manually written to the central repository as a workaround. Consequently, the bash script may modify your
 local Ballerina repositories.
 
+First run `./gradlew build -x test` from the repository root: the module bundles `commons-codec` from `ballerina/lib`, which Gradle fills, so `bal pack` fails without it. Skip the tests there, as the full suite needs a real AWS account and creates and deletes tables in it.
+
 Execute the following commands to build all the examples against the changes you have made to the module locally:
 
 * To build all the examples:

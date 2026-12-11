@@ -3,7 +3,7 @@
 _Authors_: @bhashinee  
 _Reviewers_: @daneshk  
 _Created_: 2023/11/09  
-_Updated_: 2026/08/28  
+_Updated_: 2026/12/11  
 _Edition_: Swan Lake  
 
 ## Introduction
@@ -96,6 +96,10 @@ Temporary credentials obtained from STS, SSO, a container credential endpoint, o
 `region` accepts an `aws:Region` enum member, or a plain string for regions newer than the enum.
 
 `endpoint` selects a non-default endpoint: `fips` and `dualstack` choose the corresponding endpoint variant, and `customEndpoint` overrides the resolved URL entirely (for a VPC interface endpoint, or a local LocalStack or DynamoDB Local instance).
+
+With `auth:AssumeRoleConfig`, `auth:WebIdentityConfig` or `auth:SsoAuthConfig`, the `proxy`, `secureSocket`, `timeout`, `retryConfig` and `poolConfig` fields also apply to the credential provider (`auth:CredentialProvider` of `ballerinax/aws.auth`), which makes its own HTTP calls to STS (assume-role, web identity) or IAM Identity Center (SSO). Other `auth` options, including `auth:DEFAULT_CREDENTIALS`, get no client settings, so these values cannot make their initialization fail. The connector maps them to an `aws:ClientConfig` (`ballerinax/aws` 1.2.0) field by field: `proxy` (`host`, `port`, `userName`, `password`), `secureSocket` (`enable`, `cert`, `key`, `verifyHostName`), `timeout`, `retryConfig` (`count`, `interval`, `maxWaitInterval`, `statusCodes`) and `poolConfig` (`maxActiveConnections`, `waitTime`, `minEvictableIdleTime`). `secureSocket.protocol`, `certValidation`, `ciphers`, `shareSession`, `handshakeTimeout`, `sessionTimeout` and `retryConfig.backOffFactor` apply only to the `http:Client`. Only non-default values are passed on: a `timeout` of 30, the default pool `waitTime` and `minEvictableIdleTime`, a timeout, wait time or idle time below 0.001 seconds, an unlimited pool (`maxActiveConnections` of 0 or less) and a retry `interval` or `maxWaitInterval` below one nanosecond are left unset, so the provider keeps its defaults. A `retryConfig.count` above 100 is lowered to 100 for the provider, a `count` of 0 or below drops its retry settings (so it keeps its default retries), status codes outside 100 to 599 are dropped, a proxy `password` without a `userName` is not passed on, and a positive `maxWaitInterval` below the `interval` is raised to it. For the provider, `statusCodes` are retried in addition to the AWS SDK's default retryable errors, while the connector's HTTP client retries only the listed codes. The provider reads `secureSocket.key.keyFile` only in PKCS#8 format; convert an older PKCS#1 key with `openssl pkcs8 -topk8`. The provider still validates the proxy and TLS values at initialization, so an invalid proxy port or a missing certificate file makes `init` return its error. Setting `secureSocket.enable` to `false` (which turns off all certificate checks) or `secureSocket.verifyHostName` to `false` (which skips only the host name check) logs a warning once per client and applies to the credential calls as well.
+
+This version requires Ballerina Swan Lake Update 13 (2201.13.0) or later.
 
 ### 2.2 Initialization
 
